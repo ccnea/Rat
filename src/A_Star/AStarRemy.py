@@ -1,4 +1,5 @@
 import heapq
+import time
 
 def create_grid_10x10():
     rows, cols = 10, 10
@@ -140,10 +141,19 @@ def valid_moves(current_pos, grid):
 def heuristic(pos, goal):
     return max(abs(pos[0] - goal[0]), abs(pos[1] - goal[1]))
 
-def traverse_grid(grid, max_steps=None):
+def traverse_grid(grid, max_steps=None, stats=None):
     start, goal = find_cell(grid, 'S'), find_cell(grid, 'C')
     if max_steps is None:
         max_steps = len(grid) * 2
+
+    t0 = time.perf_counter()
+    nodes_expanded = 0
+ 
+    def record(path):
+        if stats is not None:
+            stats["nodes_expanded"] = nodes_expanded
+            stats["path_length"] = None if path is None else len(path) - 1
+            stats["runtime_sec"] = time.perf_counter() - t0
 
     counter = 0
     open_heap = [(heuristic(start, goal), heuristic(start, goal), counter, start)]
@@ -156,6 +166,7 @@ def traverse_grid(grid, max_steps=None):
         if current in closed:
             continue
         closed.add(current)
+        nodes_expanded += 1
 
         if current == goal:
             path = [current]
@@ -163,6 +174,7 @@ def traverse_grid(grid, max_steps=None):
                 current = came_from[current]
                 path.append(current)
             path.reverse()
+            record(path)
             return path
         
         for nxt in valid_moves(current, grid):
@@ -175,6 +187,7 @@ def traverse_grid(grid, max_steps=None):
                 h = heuristic(nxt, goal)
                 counter += 1
                 heapq.heappush(open_heap, (tentative_g + h, h, counter, nxt))
+    record(None)
     return None
 
 def print_path(grid, path):
@@ -191,13 +204,17 @@ if __name__ == "__main__":
         print_grid(grid)
         print("Start:", find_cell(grid, 'S'), "Goal:", find_cell(grid, 'C'))
 
-        path = traverse_grid(grid)
+        stats = {}
+        path = traverse_grid(grid, stats=stats)
 
         if path is None:
             print(f"Remy cannot reach the goal within {len(grid) * 2} steps... :()")
         else:
+            print()
             print("Remy's path (* = steps taken): ")
             print_path(grid, path)
             print(f"Steps: {len(path) - 1}")
+            print(f"Cells Explored: {stats['nodes_expanded']}")
+            print(f"Runtime: {stats['runtime_sec'] * 1000:.3f} ms")
         print()
  
