@@ -247,7 +247,7 @@ def calculate_fitness(chromosome, grid):
     if final_pos == cheese:
         fitness += 100000000000 - (len(path) * 100)
 
-    # returning the fitness score
+    # returning the fitness score (or 0.1 because small number)
     return max(fitness, 0.1)
 
 # the bread and butter function. the actual genetic algorithm. creates the population,
@@ -281,7 +281,7 @@ def genetic_algorithm(grid):
             fitness = calculate_fitness(chromosome, grid)
             fitness_scores.append((fitness, chromosome))
 
-        # Sort rats by fitness
+        # Sort rats by fitness (Holy confusion)
         fitness_scores.sort(reverse=True, key=sort_fitness)
 
         # Keep the best rats
@@ -293,7 +293,7 @@ def genetic_algorithm(grid):
 
         # if cheese was found, which generation found it? Then keep going.
         if final_pos == (len(grid) - 1, len(grid) - 1) and not cheese_found:
-            print(f"{generation + 1} generation rat found the cheese! Ratkind has been saved!:")
+            print(f"Generation {generation + 1} rat found the cheese! Ratkind has been saved!:")
             print("But can we find it faster???")
             cheese_found = True
 
@@ -350,6 +350,38 @@ def sort_fitness(rat):
 
 # main function to print ts out
 if __name__ == "__main__":
+    # print the grid chosen
+    grid = create_grid_5x5()
+    print("Original Grid: ")
+    print_grid(grid)
+
+    # run the algorithm
+    print("\nStarting Genetic Algorithm :) \n")
+    best_rat, path = genetic_algorithm(grid)
+
+    # print the path chosen
+    print("\nGrid Showing Rat's Path: ")
+    print_path(grid, path)
+
+    # print how many moves were taken
+    print("\nNumber of Moves: ", len(path) - 1)
+
+
+    # print the grid chosen
+    grid = create_grid_10x10()
+    print("Original Grid: ")
+    print_grid(grid)
+
+    # run the algorithm
+    print("\nStarting Genetic Algorithm :) \n")
+    best_rat, path = genetic_algorithm(grid)
+
+    # print the path chosen
+    print("\nGrid Showing Rat's Path: ")
+    print_path(grid, path)
+
+    # print how many moves were taken
+    print("\nNumber of Moves: ", len(path) - 1)
 
     # print the grid chosen
     grid = create_grid_50x50()
