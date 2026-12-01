@@ -1,4 +1,6 @@
+import time
 from collections import deque       #deque allows popping from front quickly
+
 
 def create_grid_5x5():
     rows, cols = 5, 5
@@ -146,11 +148,21 @@ def print_path(grid, path):
     for row in display:
         print(*row)
 
-def bfs(grid, max_steps=None):
+def bfs(grid, max_steps=None, stats=None):
     start, goal = find_cell(grid, 'S'), find_cell(grid, 'C')
 
     if max_steps is None:
         max_steps = len(grid) * 2
+
+    t0 = time.perf_counter()
+    nodes_expanded = 0
+
+    def record(path):
+        if stats is not None:
+            stats["nodes_expanded"] = nodes_expanded
+            stats["path_length"] = None if path is None else len(path) - 1
+            stats["runtime_sec"] = time.perf_counter() - t0
+
 
     queue = deque([(start, 0)])
     visited = {start}
@@ -158,6 +170,7 @@ def bfs(grid, max_steps=None):
 
     while queue:
         current, steps = queue.popleft()
+        nodes_expanded += 1
 
         if current == goal:
             path = [current]
@@ -165,6 +178,7 @@ def bfs(grid, max_steps=None):
                 current = came_from[current]
                 path.append(current)
             path.reverse()
+            record(path)
             return path
 
         if steps >= max_steps:
@@ -176,22 +190,95 @@ def bfs(grid, max_steps=None):
                 came_from[nxt] = current
                 queue.append((nxt, steps + 1))
 
+    record(None)
     return None
 
+def dfs(grid, max_steps=None, stats=None):
+    start, goal = find_cell(grid, 'S'), find_cell(grid, 'C')
 
-if __name__ == "__main__":
+    if max_steps is None:
+        max_steps = len(grid) * 2
+
+    t0 = time.perf_counter()
+    nodes_expanded = 0
+
+    def record(path):
+        if stats is not None:
+            stats["nodes_expanded"] = nodes_expanded
+            stats["path_length"] = None if path is None else len(path) - 1
+            stats["runtime_sec"] = time.perf_counter() - t0
+
+
+    stack = [(start, 0)]
+
+    best_steps = {start: 0}
+    came_from = {}
+
+
+    while stack:
+        current, steps = stack.pop()
+
+        if steps > best_steps[current]:
+            continue
+        nodes_expanded += 1
+
+        if current == goal:
+            path = [current]
+            while current in came_from:
+                current = came_from[current]
+                path.append(current)
+            path.reverse()
+            record(path)
+            return path
+
+        if steps >= max_steps:
+            continue
+
+        for nxt in valid_moves(current, grid):
+            if steps + 1 < best_steps.get(nxt, float("inf")):
+                best_steps[nxt] = steps + 1
+                came_from[nxt] = current
+                stack.append((nxt, steps + 1))
+
+    record(None)
+    return None
+
+def run_all(search, name):
     for make_grid in (create_grid_5x5, create_grid_10x10, create_grid_50x50):
         grid = make_grid()
-        print(f"{make_grid.__name__}: {len(grid)}x{len(grid[0])}")
+        print(f"{make_grid.__name__}: {len(grid)}x{len(grid[0])}  ({name})")
         print_grid(grid)
         print("Start:", find_cell(grid, 'S'), "Goal:", find_cell(grid, 'C'))
 
-        path = bfs(grid)
+        stats = {}
+        path = search(grid, stats=stats)
 
         if path is None:
             print(f"That boy Remy can't reach the goal within {len(grid) * 2} steps...")
         else:
+            print()
             print("Remy's total path (* = steps taken): ")
             print_path(grid, path)
             print(f"Steps: {len(path) - 1}")
+            print(f"Cells Explored: {stats['nodes_expanded']}")
+            print(f"Runtime: {stats['runtime_sec'] * 1000:.3f} ms")
         print()
+
+if __name__ == "__main__":
+    while True:
+        print("=== Remy's Brute Force Menu ===")
+        print("1. Breadth-First Search (BFS)")
+        print("2. Depth-First Search (DFS)")
+        print("3. Exit")
+        choice = input("Pick an option (1-3): ").strip()
+        print()
+
+        if choice == "1":
+            run_all(bfs, "BFS")
+        elif choice == "2":
+            run_all(dfs, "DFS")
+        elif choice == "3":
+            print("Bye, bozo!")
+            break
+        else:
+            print("Please enter 1, 2, or 3.\n")
