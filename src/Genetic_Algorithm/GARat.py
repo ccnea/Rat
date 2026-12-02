@@ -2,8 +2,9 @@
 # its way through a map to get the block of cheese.
 
 
-# importing random so i can get the random directions
+# importing random and time so i can get the random directions and runtime
 import random
+import time
 
 #directions for the random numbers
 directions = [
@@ -293,7 +294,7 @@ def genetic_algorithm(grid):
 
         # if cheese was found, which generation found it? Then keep going.
         if final_pos == (len(grid) - 1, len(grid) - 1) and not cheese_found:
-            print(f"Generation {generation + 1} rat found the cheese! Ratkind has been saved!:")
+            print(f"Generation {generation + 1} rat found the cheese! Ratkind has been saved!:D")
             print("But can we find it faster???")
             cheese_found = True
 
@@ -348,53 +349,23 @@ def genetic_algorithm(grid):
 def sort_fitness(rat):
     return rat[0]
 
+def run_maze(grid, griddy):
+    print("\n" + griddy)
+    print("Original Grid:")
+    print_grid(grid)
+
+    print("\nStarting Genetic Algorithm :) \n")
+    start_time = time.perf_counter()
+    best_rat, path = genetic_algorithm(grid)
+    end_time = time.perf_counter()
+
+    print("\nGrid Showing Rat's Path:")
+    print_path(grid, path)
+    print("\nNumber of Moves:", len(path) - 1)
+    print("Runtime: {:.4f} seconds".format(end_time - start_time))
+
 # main function to print ts out
 if __name__ == "__main__":
-    # print the grid chosen
-    grid = create_grid_5x5()
-    print("Original Grid: ")
-    print_grid(grid)
-
-    # run the algorithm
-    print("\nStarting Genetic Algorithm :) \n")
-    best_rat, path = genetic_algorithm(grid)
-
-    # print the path chosen
-    print("\nGrid Showing Rat's Path: ")
-    print_path(grid, path)
-
-    # print how many moves were taken
-    print("\nNumber of Moves: ", len(path) - 1)
-
-
-    # print the grid chosen
-    grid = create_grid_10x10()
-    print("Original Grid: ")
-    print_grid(grid)
-
-    # run the algorithm
-    print("\nStarting Genetic Algorithm :) \n")
-    best_rat, path = genetic_algorithm(grid)
-
-    # print the path chosen
-    print("\nGrid Showing Rat's Path: ")
-    print_path(grid, path)
-
-    # print how many moves were taken
-    print("\nNumber of Moves: ", len(path) - 1)
-
-    # print the grid chosen
-    grid = create_grid_50x50()
-    print("Original Grid: ")
-    print_grid(grid)
-
-    # run the algorithm
-    print("\nStarting Genetic Algorithm :) \n")
-    best_rat, path = genetic_algorithm(grid)
-
-    # print the path chosen
-    print("\nGrid Showing Rat's Path: ")
-    print_path(grid, path)
-
-    # print how many moves were taken
-    print("\nNumber of Moves: ", len(path) - 1)
+    run_maze(create_grid_5x5(), "5x5 Map")
+    run_maze(create_grid_10x10(), "10x10 Map")
+    run_maze(create_grid_50x50(), "50x50 Map")
