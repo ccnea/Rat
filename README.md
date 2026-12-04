@@ -56,7 +56,19 @@ Steps: 6
 Cells Explored: 8
 Runtime: ... ms
 ```
+## Experimental Results
 
+The algorithms were evaluated using the following measurements:
+- Path Length: The number of steps required to reach the goal, lower values indicate shorter paths.
+- Cells Explored: The number of cells visited during the search, lower values indicate less search effort.
+- Runtime: The average time required for an algorithm to complete.
+- Success Rate: For the Genetic Algorithm, the percentage of runs that successfully found the goal.
+(Genetic Algorithm was evaluated separately because it does not record cells explored. Average generation of first success was recorded instead)
+
+The results showed that A\* provided the best overall balance between path length, search effort, and runtime. BFS consistently found shortest paths, but explored significantly more cells as grid size increased. DFS explored fewer cells than the other traditional search algorithms, but produced longer paths on the 10×10 and 50×50 grids. Genetic Algorithm performed well on smaller grids but became less reliable as grid size increased.
+More detailed results with graphs can be found in the data folder.
+
+###
 
 Claude and ChatGPT were used for help with debugging, explanations on certain topics, and formatting in slides.
 
