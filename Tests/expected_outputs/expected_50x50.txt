@@ -1,0 +1,17 @@
+# Expected results for grid_50x50.txt
+#
+# max_steps            : step limit the algorithms use (2 x grid side)
+# optimal_steps        : length of a shortest path. A* (Chebyshev heuristic) and BFS must both return exactly this.
+# astar_cells_expanded : deterministic for the current A* code
+# bfs_cells_expanded   : deterministic for the current BFS code
+# dfs_steps            : DFS is NOT optimal, so this is a regression value
+# dfs_cells_expanded   : regression value
+#
+# Runtime is never listed here because it changes on every run.
+
+max_steps=100
+optimal_steps=56
+astar_cells_expanded=170
+bfs_cells_expanded=2010
+dfs_steps=59
+dfs_cells_expanded=60
